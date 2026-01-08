@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tempo Wallet Connect</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">Tempo</p>
+        <h1>Wallet Connection</h1>
+        <p class="subhead">
+          Connect your Tempo wallet to get started. This is a minimal launchpad for
+          future features.
+        </p>
+      </header>
+
+      <section class="panel" aria-live="polite">
+        <div class="actions">
+          <button class="btn" type="button" data-connect>
+            Connect Tempo Wallet
+          </button>
+          <button class="btn btn-ghost" type="button" data-disconnect hidden>
+            Disconnect
+          </button>
+        </div>
+        <div class="status" data-status>Not connected</div>
+        <div class="address-row" data-address-row hidden>
+          <div class="address" data-address>—</div>
+          <button class="btn btn-ghost btn-small" type="button" data-copy>
+            Copy
+          </button>
+        </div>
+      </section>
+
+      <footer class="footnote">
+        <span data-provider>Provider: not detected</span>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
