@@ -79,14 +79,6 @@ const elements = {
   mintButton: document.querySelector("[data-mint]"),
   mintStatus: document.querySelector("[data-mint-status]"),
   activity: document.querySelector("[data-activity]"),
-  debugAccounts: document.querySelector("[data-debug-accounts]"),
-  debugState: document.querySelector("[data-debug-state]"),
-  debugAction: document.querySelector("[data-debug-action]"),
-  debugOrigin: document.querySelector("[data-debug-origin]"),
-  debugFrom: document.querySelector("[data-debug-from]"),
-  debugProvider: document.querySelector("[data-debug-provider]"),
-  debugConnection: document.querySelector("[data-debug-connection]"),
-  debugUnlocked: document.querySelector("[data-debug-unlocked]"),
 };
 
 function detectProvider() {
@@ -199,72 +191,10 @@ function getActiveProvider() {
   return state.connectedProvider || getProvider();
 }
 
-async function updateDebugStatus(actionLabel) {
-  if (
-    !elements.debugAccounts ||
-    !elements.debugState ||
-    !elements.debugAction ||
-    !elements.debugOrigin ||
-    !elements.debugFrom ||
-    !elements.debugProvider ||
-    !elements.debugConnection ||
-    !elements.debugUnlocked
-  ) {
-    return;
-  }
-  const provider = getActiveProvider();
-  if (!provider?.request) return;
-  try {
-    const accounts = await provider.request({ method: "eth_accounts" });
-    elements.debugAccounts.textContent = accounts?.length ? accounts.join(", ") : "—";
-  } catch (error) {
-    elements.debugAccounts.textContent = "error";
-  }
-  elements.debugState.textContent = state.account || "—";
-  elements.debugAction.textContent = actionLabel || "—";
-  elements.debugOrigin.textContent = window.location.origin;
-  elements.debugFrom.textContent = "—";
-  elements.debugProvider.textContent =
-    provider === window.tempoWallet ? "tempoWallet" : "ethereum";
-  elements.debugConnection.textContent = "—";
-  elements.debugUnlocked.textContent = "—";
-
-  try {
-    const debugConnection = await provider.request({
-      method: "tempo_debugConnectedAccounts",
-    });
-    if (!debugConnection) return;
-    const allowed = Array.isArray(debugConnection.allowedAccounts)
-      ? debugConnection.allowedAccounts.join(", ")
-      : "—";
-    elements.debugConnection.textContent = `${
-      debugConnection.origin || "—"
-    } | ${allowed} | selected=${debugConnection.selectedAccount || "—"} | allowed=${
-      debugConnection.isSelectedAllowed ? "yes" : "no"
-    }`;
-  } catch (error) {
-    elements.debugConnection.textContent = "not available";
-  }
-
-  try {
-    const unlocked = await provider.request({ method: "tempo_isUnlocked" });
-    elements.debugUnlocked.textContent = unlocked?.unlocked ? "yes" : "no";
-  } catch (error) {
-    elements.debugUnlocked.textContent = "not available";
-  }
-}
-
-async function callContract({ to, data }) {
-  const provider = getActiveProvider();
-  if (!provider?.request) throw new Error("No provider available");
-  return provider.request({ method: "eth_call", params: [{ to, data }, "latest"] });
-}
-
 async function sendTransaction({ to, data, value }) {
   const provider = getActiveProvider();
   if (!provider?.request) throw new Error("No provider available");
   const accounts = await provider.request({ method: "eth_requestAccounts" });
-  await updateDebugStatus("sendTransaction");
   await new Promise((resolve) => setTimeout(resolve, 250));
   const connected = await provider.request({ method: "eth_accounts" });
   const from = connected?.[0] || accounts?.[0];
@@ -273,7 +203,6 @@ async function sendTransaction({ to, data, value }) {
     state.account = from;
     updateUI();
   }
-  elements.debugFrom.textContent = from;
   return provider.request({
     method: "eth_sendTransaction",
     params: [
@@ -640,7 +569,6 @@ async function createStablecoin(event) {
       return;
     }
   }
-  await updateDebugStatus("createStablecoin");
 
   const name = elements.stablecoinNameInput.value.trim();
   const ticker = elements.stablecoinTickerInput.value.trim().toUpperCase();
@@ -730,7 +658,6 @@ async function grantIssuerRole() {
       return;
     }
   }
-  await updateDebugStatus("grantIssuerRole");
 
   if (!state.stablecoin?.id) {
     setMessage("grant", "Create a stablecoin first");
@@ -799,7 +726,6 @@ async function mintStablecoins(event) {
       return;
     }
   }
-  await updateDebugStatus("mintStablecoins");
 
   if (!state.stablecoin?.id) {
     setMessage("mint", "Create a stablecoin first");
@@ -876,7 +802,6 @@ function init() {
   refreshPermissions();
   startAccountPolling();
   updateUI();
-  updateDebugStatus("init");
 }
 
 init();
